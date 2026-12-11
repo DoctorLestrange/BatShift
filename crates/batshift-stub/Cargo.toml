@@ -1,0 +1,18 @@
+[package]
+name = "batshift-stub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "batshift-stub-console"
+path = "src/bin/batshift_stub_console.rs"
+
+[[bin]]
+name = "batshift-stub-gui"
+path = "src/bin/batshift_stub_gui.rs"
+
+[dependencies]
+batshift-core = { path = "../batshift-core", default-features = false }
+rand.workspace = true
+windows.workspace = true

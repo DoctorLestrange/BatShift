@@ -1,0 +1,35 @@
+# Build outputs & caches
+target/
+dist/
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+
+# Tauri generated / staged artifacts
+src-tauri/stubs/
+src-tauri/gen/
+
+# Compiled binaries & installers
+*.exe
+*.dll
+*.msi
+*.nsis
+*.pdb
+*.lib
+*.exp
+*.tmp
+
+# Certificates & local secrets (never commit)
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

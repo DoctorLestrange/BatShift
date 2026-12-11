@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in BatShift
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue in BatShift! Please share as much detail as possible so we can reproduce it.
+  - type: input
+    id: version
+    attributes:
+      label: BatShift Version
+      description: Version shown in the About dialog or `batshift --version`
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows Version
+      placeholder: "Windows 11 24H2 (x64)"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop App (GUI)
+        - Headless CLI (`batshift`)
+        - Generated `.exe` Runtime (`batshift-stub`)
+        - Code Signing / PE Resources
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open BatShift / create `batshift.toml`
+        2. Configure...
+        3. Click Build EXE / Run generated binary
+        4. Observe error...
+    validations:
+      required: true

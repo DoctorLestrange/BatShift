@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an enhancement or new capability for BatShift
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the feature or improvement you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case
+      description: What workflow or problem does this solve?
+    validations:
+      required: true

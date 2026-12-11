@@ -1,0 +1,32 @@
+[package]
+name = "batshift-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["builder"]
+builder = [
+    "dep:ico",
+    "dep:image",
+    "dep:resvg",
+    "dep:toml",
+    "windows/Win32_Storage_FileSystem",
+    "windows/Win32_System_Diagnostics_Debug",
+]
+
+[dependencies]
+aes-gcm.workspace = true
+hmac.workspace = true
+ico = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
+pbkdf2.workspace = true
+rand.workspace = true
+resvg = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml = { workspace = true, optional = true }
+windows.workspace = true
+zstd.workspace = true

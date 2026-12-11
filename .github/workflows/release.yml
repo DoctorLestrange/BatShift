@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build & Publish Windows Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Building release for tag: $tag"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and build frontend
+        run: pnpm build
+
+      - name: Build release stubs and CLI
+        run: cargo build --release -p batshift-stub -p batshift-cli
+
+      - name: Run workspace tests
+        run: cargo test --workspace
+
+      - name: Build Tauri desktop executable and NSIS installer
+        run: pnpm tauri build
+
+      - name: Stage release executables, installer, and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+
+          $nsis = Get-ChildItem "target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if (-not $nsis) {
+            throw "Expected NSIS installer in target/release/bundle/nsis/"
+          }
+
+          Copy-Item $nsis.FullName "release-assets/BatShift-$($env:RELEASE_TAG)-x64-setup.exe"
+          Copy-Item "target/release/batshift-app.exe" "release-assets/BatShift-$($env:RELEASE_TAG)-x64-portable.exe"
+
+          $cliStage = "release-assets/cli-pkg"
+          New-Item -ItemType Directory -Force -Path "$cliStage/stubs/x86_64-pc-windows-msvc" | Out-Null
+          Copy-Item "target/release/batshift.exe" "$cliStage/batshift.exe"
+          Copy-Item "target/release/batshift-stub-console.exe" "$cliStage/stubs/x86_64-pc-windows-msvc/"
+          Copy-Item "target/release/batshift-stub-gui.exe" "$cliStage/stubs/x86_64-pc-windows-msvc/"
+          Copy-Item "README.md" "$cliStage/"
+          Copy-Item "LICENSE" "$cliStage/"
+
+          Compress-Archive -Path "$cliStage/*" -DestinationPath "release-assets/BatShift-CLI-$($env:RELEASE_TAG)-x64.zip" -Force
+          Remove-Item $cliStage -Recurse -Force
+
+          $hashes = Get-ChildItem "release-assets/*" -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          }
+          $hashes | Set-Content -Path "release-assets/SHA256SUMS.txt" -Encoding UTF8
+          Get-ChildItem "release-assets"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: BatShift ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: release-assets/*
